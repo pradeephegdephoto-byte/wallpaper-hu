@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curated Walls Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #FAF8F3;
+            --charcoal: #2B2B2B;
+            --rust: #C14D28;
+            --sage: #8B9D83;
+            --gold: #D4A574;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --bg: #FAF8F3;
+            --text: #2B2B2B;
+            --card-bg: #FFFFFF;
+            --border: rgba(43, 43, 43, 0.1);
+        }
+        
+        [data-theme="dark"] {
+            --cream: #1a1a1a;
+            --charcoal: #e0e0e0;
+            --bg: #121212;
+            --text: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 80px;
+            z-index: 200;
+            background: var(--card-bg);
+            padding: 0.75rem;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--text);
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--rust), var(--charcoal));
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 10000;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 90%;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .login-subtitle {
+            color: var(--sage);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .auth-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--sage);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+            color: var(--rust);
+            border-bottom-color: var(--rust);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .user-profile {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 200;
+            background: var(--card-bg);
+            padding: 0.75rem 1.25rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .user-profile.active {
+            display: flex;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--rust);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-menu-btn {
+            background: var(--rust);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-menu-btn:hover {
+            background: var(--charcoal);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px var(--shadow);
+            min-width: 200px;
+            display: none;
+            z-index: 300;
+        }
+
+        .user-dropdown.active {
+            display: block;
+        }
+
+        .user-dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: var(--text);
+            transition: all 0.2s ease;
+            border-radius: 4px;
+        }
+
+        .user-dropdown-item:hover {
+            background: var(--cream);
+        }
+
+        .user-dropdown-item.danger {
+            color: #f44336;
+        }
+
+        .sync-indicator {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--card-bg);
+            padding: 0.75rem 1.25rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            z-index: 200;
+        }
+        
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 2px solid var(--border);
+            transition: background 0.3s ease;
+        }
+        
+        .nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--text);
+        }
+        
+        .search-bar {
+            position: relative;
+            width: 400px;
+        }
+        
+        .search-bar input {
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            border: 2px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--rust);
+            box-shadow: 0 4px 20px rgba(193, 77, 40, 0.15);
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .upload-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--rust);
+            color: white;
+            border: none;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-radius: 8px;
+        }
+        
+        .upload-btn:hover {
+            background: var(--charcoal);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .filter-tags {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            padding: 0.5rem 1.25rem;
+            border: 2px solid var(--border);
+            background: transparent;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 20px;
+            color: var(--text);
+        }
+        
+        .tag:hover, .tag.active {
+            background: var(--rust);
+            color: white;
+            border-color: var(--rust);
+        }
+        
+        .hero {
+            margin-top: 180px;
+            padding: 4rem 3rem 2rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            font-weight: 300;
+            color: var(--rust);
+            letter-spacing: 0.03em;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.4s backwards;
+        }
+        
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--rust);
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--sage);
+        }
+        
+        .gallery {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem;
+            columns: 3;
+            column-gap: 2rem;
+        }
+        
+        .wallpaper-card {
+            break-inside: avoid;
+            margin-bottom: 2rem;
+            position: relative;
+            cursor: pointer;
+            animation: fadeInUp 0.6s ease-out backwards;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+        
+        .wallpaper-image {
+            width: 100%;
+            display: block;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .wallpaper-card:hover .wallpaper-image {
+            transform: scale(1.05);
+        }
+        
+        .card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            padding: 2rem 1.5rem 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .wallpaper-card:hover .card-overlay {
+            opacity: 1;
+        }
+        
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-meta {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+        }
+        
+        .card-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .wallpaper-card:hover .card-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .action-btn {
+            background: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .action-btn:hover {
+            background: var(--rust);
+            transform: scale(1.1);
+        }
+        
+        .action-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--charcoal);
+            transition: stroke 0.3s ease;
+        }
+        
+        .action-btn:hover svg {
+            stroke: white;
+        }
+
+        .action-btn.delete {
+            background: #f44336;
+        }
+
+        .action-btn.delete svg {
+            stroke: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #d32f2f;
+        }
+
+        .download-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px var(--shadow);
+            padding: 0.5rem;
+            min-width: 200px;
+            margin-top: 0.5rem;
+            display: none;
+            z-index: 10;
+            border: 2px solid var(--border);
+        }
+
+        .download-menu.active {
+            display: block;
+        }
+
+        .download-option {
+            display: block;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            color: var(--text);
+        }
+
+        .download-option:hover {
+            background: var(--cream);
+        }
+
+        .download-option strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .download-option small {
+            color: var(--sage);
+            font-size: 0.75rem;
+        }
+
+        .download-option input {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .checkbox-container {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .wallpaper-card:hover .checkbox-container,
+        .checkbox-container.visible {
+            opacity: 1;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--rust);
+        }
+
+        .bulk-actions {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 8px 24px var(--shadow);
+            display: none;
+            gap: 1rem;
+            align-items: center;
+            z-index: 200;
+            border: 2px solid var(--border);
+        }
+
+        .bulk-actions.active {
+            display: flex;
+        }
+
+        .bulk-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--rust);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bulk-btn:hover {
+            background: var(--charcoal);
+        }
+
+        .bulk-btn.secondary {
+            background: var(--sage);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--sage);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            padding: 3rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 12px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text);
+            line-height: 1;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            border: 2px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.95rem;
+            border-radius: 8px;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--rust);
+        }
+        
+        .file-upload {
+            border: 2px dashed var(--border);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--rust);
+            background: rgba(193, 77, 40, 0.05);
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--rust);
+            color: white;
+            border: none;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .submit-btn:hover:not(:disabled) {
+            background: var(--charcoal);
+        }
+        
+        .submit-btn:disabled {
+            background: var(--sage);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            margin-top: 1rem;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--rust);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .download-notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 300;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .download-notification.active {
+            display: flex;
+        }
+
+        .download-notification.error {
+            background: #f44336;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Admin Panel - Improved */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            right: -600px;
+            width: 600px;
+            height: 100vh;
+            background: var(--card-bg);
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.2);
+            z-index: 500;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .admin-panel.active {
+            right: 0;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--rust), var(--charcoal));
+            color: white;
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .admin-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .admin-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            line-height: 1;
+            transition: all 0.3s ease;
+        }
+
+        .admin-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-content {
+            padding: 2rem;
+        }
+
+        .admin-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .admin-section:last-child {
+            border-bottom: none;
+        }
+
+        .admin-section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .admin-stat-card {
+            background: var(--bg);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+        }
+
+        .admin-stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--rust);
+            margin-bottom: 0.25rem;
+        }
+
+        .admin-stat-label {
+            font-size: 0.85rem;
+            color: var(--sage);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 0.75rem 0.5rem;
+            border-bottom: 2px solid var(--border);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text);
+        }
+
+        .admin-table td {
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .admin-table tr:hover {
+            background: var(--cream);
+        }
+
+        .admin-user-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--sage);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .admin-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .admin-badge.admin {
+            background: var(--rust);
+            color: white;
+        }
+
+        .admin-badge.user {
+            background: var(--sage);
+            color: white;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .admin-icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+            color: var(--sage);
+            transition: all 0.2s ease;
+        }
+
+        .admin-icon-btn:hover {
+            color: var(--rust);
+        }
+
+        .admin-icon-btn.delete:hover {
+            color: #f44336;
+        }
+
+        .admin-wallpaper-preview {
+            width: 60px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .admin-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--rust);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        .admin-btn:hover {
+            background: var(--charcoal);
+        }
+
+        .admin-btn.secondary {
+            background: var(--sage);
+        }
+
+        .admin-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 2px solid var(--border);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: rgba(43, 43, 43, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--rust);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .admin-access-btn {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: var(--charcoal);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 150;
+            transition: all 0.3s ease;
+        }
+
+        .admin-access-btn.visible {
+            display: flex;
+        }
+
+        .admin-access-btn:hover {
+            background: var(--rust);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px var(--shadow);
+        }
+        
+        @media (max-width: 1024px) {
+            .gallery { columns: 2; }
+            .hero-title { font-size: 3.5rem; }
+        }
+        
+        @media (max-width: 768px) {
+            .gallery { columns: 1; }
+            .nav { flex-direction: column; padding: 1.5rem; }
+            .search-bar { width: 100%; }
+            .hero-title { font-size: 2.5rem; }
+            .stats { flex-direction: column; gap: 1rem; }
+            .admin-panel { width: 100%; right: -100%; }
+            .filter-tags { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">
+        <svg id="themeIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+        </svg>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1 class="login-title">Curated Walls</h1>
+            <p class="login-subtitle">Your premium wallpaper collection</p>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+            </div>
+
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" required placeholder="demo@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" required placeholder="password">
+                </div>
+                <button type="submit" class="submit-btn">Sign In</button>
+                <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--sage); text-align: center;">
+                    Demo: demo@example.com / password<br>
+                    Admin: admin@curatedwalls.com / admin123
+                </p>
+            </form>
+
+            <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" id="signupName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="signupEmail" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="signupPassword" required placeholder="••••••••" minlength="6">
+                </div>
+                <button type="submit" class="submit-btn">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Profile -->
+    <div class="user-profile" id="userProfile">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <span id="userName">User</span>
+        <div class="user-menu">
+            <button class="user-menu-btn" onclick="toggleUserMenu()">Menu</button>
+            <div class="user-dropdown" id="userDropdown">
+                <button class="user-dropdown-item" onclick="openMyUploads()">My Uploads</button>
+                <button class="user-dropdown-item" onclick="openSettings()">Settings</button>
+                <button class="user-dropdown-item danger" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sync Indicator -->
+    <div class="sync-indicator">
+        <div class="sync-dot"></div>
+        <span>Live Sync</span>
+    </div>
+
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">Curated Walls</div>
+            <div class="search-bar">
+                <input type="text" placeholder="Search wallpapers..." id="searchInput">
+            </div>
+            <div class="nav-actions">
+                <button class="upload-btn" onclick="openUploadModal()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    Upload
+                </button>
+                <div class="filter-tags">
+                    <button class="tag active" data-category="all">All</button>
+                    <button class="tag" data-category="nature">Nature</button>
+                    <button class="tag" data-category="abstract">Abstract</button>
+                    <button class="tag" data-category="minimal">Minimal</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <section class="hero">
+        <h1 class="hero-title">Elevate Your<br>Digital Space</h1>
+        <p class="hero-subtitle">Premium wallpapers • Dark mode • Custom downloads</p>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="totalWallpapers">9</div>
+                <div class="stat-label">Wallpapers</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="totalDownloads">3302</div>
+                <div class="stat-label">Downloads</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="myUploads">0</div>
+                <div class="stat-label">My Uploads</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Download Notification -->
+    <div class="download-notification" id="downloadNotification">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="notificationText">Download started!</span>
+    </div>
+
+    <!-- Bulk Actions Bar -->
+    <div class="bulk-actions" id="bulkActions">
+        <span id="selectedCount">0 selected</span>
+        <button class="bulk-btn" onclick="downloadSelected()">Download Selected</button>
+        <button class="bulk-btn secondary" onclick="clearSelection()">Clear Selection</button>
+    </div>
+
+    <!-- Admin Access Button -->
+    <button class="admin-access-btn" id="adminAccessBtn" onclick="openAdminPanel()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+        Admin Panel
+    </button>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2 class="admin-title">Admin Dashboard</h2>
+            <button class="admin-close" onclick="closeAdminPanel()">&times;</button>
+        </div>
+
+        <div class="admin-content">
+            <!-- Statistics Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-title">Overview</h3>
+                <div class="admin-stats">
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number" id="adminTotalUsers">0</div>
+                        <div class="admin-stat-label">Total Users</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number" id="adminTotalWallpapers">0</div>
+                        <div class="admin-stat-label">Wallpapers</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number" id="adminTotalDownloads">0</div>
+                        <div class="admin-stat-label">Downloads</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number" id="adminStorageUsed">0</div>
+                        <div class="admin-stat-label">Storage (MB)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="admin-section">
+                <h3 class="admin-section-title">Settings</h3>
+                
+                <div class="admin-toggle">
+                    <span>Allow Public Uploads</span>
+                    <div class="toggle-switch active" onclick="toggleSetting(this, 'publicUploads')">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+
+                <div class="admin-toggle">
+                    <span>Enable Downloads</span>
+                    <div class="toggle-switch active" onclick="toggleSetting(this, 'enableDownloads')">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+
+                <div class="admin-toggle">
+                    <span>Require Login</span>
+                    <div class="toggle-switch active" onclick="toggleSetting(this, 'requireLogin')">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Management -->
+            <div class="admin-section">
+                <h3 class="admin-section-title">Users</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Uploads</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersTable">
+                        <!-- Users will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Wallpapers Management -->
+            <div class="admin-section">
+                <h3 class="admin-section-title">Wallpapers</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Preview</th>
+                            <th>Title</th>
+                            <th>Downloads</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminWallpapersTable">
+                        <!-- Wallpapers will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Actions -->
+            <div class="admin-section">
+                <h3 class="admin-section-title">Actions</h3>
+                <button class="admin-btn" onclick="exportData()">Export All Data</button>
+                <button class="admin-btn secondary" onclick="clearAllData()">Clear All Data</button>
+            </div>
+        </div>
+    </div>
+    
+    <main class="gallery" id="gallery"></main>
+    
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Upload Wallpaper</h2>
+                <button class="close-btn" onclick="closeUploadModal()">&times;</button>
+            </div>
+            <form id="uploadForm" onsubmit="handleUpload(event)">
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-input" id="titleInput" required placeholder="My Beautiful Wallpaper">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-input" id="categoryInput" required>
+                        <option value="nature">Nature</option>
+                        <option value="abstract">Abstract</option>
+                        <option value="minimal">Minimal</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Image File</label>
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)" required>
+                        <p>Click to upload or drag and drop</p>
+                        <p style="font-size: 0.85rem; color: var(--sage); margin-top: 0.5rem;">PNG, JPG up to 5MB</p>
+                    </div>
+                    <img id="previewImage" class="preview-image" style="display: none;">
+                </div>
+
+                <div class="progress-bar" id="uploadProgress" style="display: none;">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">Upload to Cloud</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let currentUser = null;
+        let wallpapers = [];
+        let currentCategory = 'all';
+        let selectedFile = null;
+        let selectedWallpapers = new Set();
+        let adminSettings = {
+            publicUploads: true,
+            enableDownloads: true,
+            requireLogin: true
+        };
+        let isAdmin = false;
+        
+        // Demo credentials
+        const DEMO_USER = {
+            email: 'demo@example.com',
+            password: 'password',
+            name: 'Demo User',
+            id: 'demo123'
+        };
+        
+        // Admin user credentials
+        const ADMIN_CREDENTIALS = {
+            email: 'admin@curatedwalls.com',
+            password: 'admin123'
+        };
+        
+        // Initialize users
+        const users = JSON.parse(localStorage.getItem('wallpaper_users') || '{}');
+        users[btoa(DEMO_USER.email)] = {
+            name: DEMO_USER.name,
+            password: btoa(DEMO_USER.password),
+            createdAt: Date.now()
+        };
+        
+        users[btoa(ADMIN_CREDENTIALS.email)] = {
+            name: 'Admin',
+            password: btoa(ADMIN_CREDENTIALS.password),
+            createdAt: Date.now()
+        };
+        
+        localStorage.setItem('wallpaper_users', JSON.stringify(users));
+        
+        // Theme Management
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            // Update icon
+            const icon = document.getElementById('themeIcon');
+            if (newTheme === 'dark') {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            } else {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            }
+        }
+        
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+        if (savedTheme === 'dark') {
+            document.getElementById('themeIcon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+        }
+        
+        // Check for existing session
+        const savedUser = localStorage.getItem('wallpaper_user');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            showMainApp();
+        }
+
+        // Demo wallpapers
+        const DEMO_WALLPAPERS = [
+            { 
+                id: 'demo-1',
+                category: 'nature', 
+                title: 'Mountain Vista', 
+                imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 234,
+                createdAt: Date.now() - 86400000
+            },
+            { 
+                id: 'demo-2',
+                category: 'abstract', 
+                title: 'Color Flow', 
+                imageUrl: 'https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 456,
+                createdAt: Date.now() - 172800000
+            },
+            { 
+                id: 'demo-3',
+                category: 'minimal', 
+                title: 'Simple Elegance', 
+                imageUrl: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 189,
+                createdAt: Date.now() - 259200000
+            },
+            { 
+                id: 'demo-4',
+                category: 'nature', 
+                title: 'Ocean Blue', 
+                imageUrl: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 567,
+                createdAt: Date.now() - 345600000
+            },
+            { 
+                id: 'demo-5',
+                category: 'abstract', 
+                title: 'Geometric Dream', 
+                imageUrl: 'https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 345,
+                createdAt: Date.now() - 432000000
+            },
+            { 
+                id: 'demo-6',
+                category: 'minimal', 
+                title: 'Desert Calm', 
+                imageUrl: 'https://images.unsplash.com/photo-1509773896068-7fd415d91e2e?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 278,
+                createdAt: Date.now() - 518400000
+            },
+            { 
+                id: 'demo-7',
+                category: 'nature', 
+                title: 'Forest Path', 
+                imageUrl: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 412,
+                createdAt: Date.now() - 604800000
+            },
+            { 
+                id: 'demo-8',
+                category: 'abstract', 
+                title: 'Neon Lights', 
+                imageUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 523,
+                createdAt: Date.now() - 691200000
+            },
+            { 
+                id: 'demo-9',
+                category: 'minimal', 
+                title: 'White Space', 
+                imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80',
+                artist: 'Demo User',
+                userId: 'demo',
+                downloads: 298,
+                createdAt: Date.now() - 777600000
+            }
+        ];
+
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('signupForm').classList.add('active');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const users = JSON.parse(localStorage.getItem('wallpaper_users') || '{}');
+            const userKey = btoa(email);
+            
+            if (users[userKey] && users[userKey].password === btoa(password)) {
+                currentUser = {
+                    email: email,
+                    name: users[userKey].name,
+                    id: userKey
+                };
+                localStorage.setItem('wallpaper_user', JSON.stringify(currentUser));
+                showMainApp();
+            } else {
+                alert('Invalid credentials! Try demo@example.com / password');
+            }
+        }
+
+        async function handleSignup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            const users = JSON.parse(localStorage.getItem('wallpaper_users') || '{}');
+            const userKey = btoa(email);
+            
+            if (users[userKey]) {
+                alert('User already exists! Please login.');
+                return;
+            }
+            
+            users[userKey] = {
+                name: name,
+                password: btoa(password),
+                createdAt: Date.now()
+            };
+            
+            localStorage.setItem('wallpaper_users', JSON.stringify(users));
+            
+            currentUser = {
+                email: email,
+                name: name,
+                id: userKey
+            };
+            localStorage.setItem('wallpaper_user', JSON.stringify(currentUser));
+            showMainApp();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('wallpaper_user');
+            currentUser = null;
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('userProfile').classList.remove('active');
+            document.getElementById('adminAccessBtn').classList.remove('visible');
+            closeUserMenu();
+        }
+
+        function toggleUserMenu() {
+            document.getElementById('userDropdown').classList.toggle('active');
+        }
+
+        function closeUserMenu() {
+            document.getElementById('userDropdown').classList.remove('active');
+        }
+
+        function openMyUploads() {
+            closeUserMenu();
+            currentCategory = 'my-uploads';
+            renderWallpapers();
+            showNotification('Showing your uploads');
+        }
+
+        function openSettings() {
+            closeUserMenu();
+            alert('Settings panel coming soon!');
+        }
+
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('userProfile').classList.add('active');
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            checkAdminAccess();
+            loadWallpapers();
+        }
+
+        function checkAdminAccess() {
+            if (currentUser) {
+                isAdmin = currentUser.email === ADMIN_CREDENTIALS.email;
+                if (isAdmin) {
+                    document.getElementById('adminAccessBtn').classList.add('visible');
+                }
+            }
+        }
+
+        function loadWallpapers() {
+            const stored = localStorage.getItem('wallpapers_data');
+            if (stored) {
+                wallpapers = JSON.parse(stored);
+            } else {
+                wallpapers = [...DEMO_WALLPAPERS];
+                localStorage.setItem('wallpapers_data', JSON.stringify(wallpapers));
+            }
+            
+            renderWallpapers();
+            updateStats();
+        }
+
+        function renderWallpapers() {
+            const gallery = document.getElementById('gallery');
+            
+            let filtered;
+            if (currentCategory === 'my-uploads') {
+                filtered = wallpapers.filter(w => w.userId === currentUser?.id);
+            } else if (currentCategory === 'all') {
+                filtered = wallpapers;
+            } else {
+                filtered = wallpapers.filter(w => w.category === currentCategory);
+            }
+            
+            filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            
+            gallery.innerHTML = '';
+            filtered.forEach((wallpaper, index) => {
+                const card = document.createElement('div');
+                card.className = 'wallpaper-card';
+                card.style.animationDelay = `${index * 0.05}s`;
+                card.dataset.id = wallpaper.id;
+                
+                const isOwner = wallpaper.userId === currentUser?.id;
+                
+                card.innerHTML = `
+                    <div class="checkbox-container">
+                        <input type="checkbox" onchange="toggleSelection('${wallpaper.id}')">
+                    </div>
+                    <div class="card-actions">
+                        <div style="position: relative;">
+                            <button class="action-btn" onclick="toggleDownloadMenu(event, '${wallpaper.id}')" title="Download">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                            </button>
+                            <div class="download-menu" id="menu-${wallpaper.id}">
+                                <button class="download-option" onclick="downloadWallpaper('${wallpaper.id}', '${wallpaper.imageUrl.replace(/'/g, "\\'")}', '${wallpaper.title}', 'original')">
+                                    <strong>Original Quality</strong>
+                                    <small>Best quality, larger file</small>
+                                </button>
+                                <button class="download-option" onclick="downloadWallpaper('${wallpaper.id}', '${wallpaper.imageUrl.replace(/'/g, "\\'")}', '${wallpaper.title}', 'high')">
+                                    <strong>High Quality (1920px)</strong>
+                                    <small>1920x1080, optimized</small>
+                                </button>
+                                <button class="download-option" onclick="downloadWallpaper('${wallpaper.id}', '${wallpaper.imageUrl.replace(/'/g, "\\'")}', '${wallpaper.title}', 'medium')">
+                                    <strong>Medium (1280px)</strong>
+                                    <small>1280x720, smaller file</small>
+                                </button>
+                                <div style="border-top: 1px solid var(--border); margin: 0.5rem 0; padding-top: 0.5rem;">
+                                    <strong style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Custom Size</strong>
+                                    <input type="number" id="custom-${wallpaper.id}" placeholder="Width (px)" min="100" max="7680" style="width: 100%; padding: 0.5rem; border: 2px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text);">
+                                    <button class="download-option" onclick="downloadCustomSize('${wallpaper.id}', '${wallpaper.imageUrl.replace(/'/g, "\\'")}', '${wallpaper.title}')" style="margin-top: 0.5rem;">
+                                        <strong>Download Custom</strong>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        ${isOwner ? `<button class="action-btn delete" onclick="deleteMyWallpaper('${wallpaper.id}')" title="Delete">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>` : ''}
+                    </div>
+                    <img class="wallpaper-image" 
+                         src="${wallpaper.imageUrl}" 
+                         alt="${wallpaper.title}"
+                         loading="lazy">
+                    <div class="card-overlay">
+                        <span class="category-badge">${wallpaper.category}</span>
+                        <div class="card-title">${wallpaper.title}</div>
+                        <div class="card-meta">by ${wallpaper.artist || 'Unknown'} • ${wallpaper.downloads || 0} downloads</div>
+                    </div>
+                `;
+                
+                gallery.appendChild(card);
+            });
+        }
+
+        function toggleDownloadMenu(event, id) {
+            event.stopPropagation();
+            const menu = document.getElementById(`menu-${id}`);
+            
+            document.querySelectorAll('.download-menu').forEach(m => {
+                if (m.id !== `menu-${id}`) {
+                    m.classList.remove('active');
+                }
+            });
+            
+            menu.classList.toggle('active');
+        }
+
+        function downloadWallpaper(id, url, title, quality = 'original') {
+            const menu = document.getElementById(`menu-${id}`);
+            if (menu) menu.classList.remove('active');
+            
+            const index = wallpapers.findIndex(w => w.id === id);
+            if (index >= 0) {
+                wallpapers[index].downloads = (wallpapers[index].downloads || 0) + 1;
+                localStorage.setItem('wallpapers_data', JSON.stringify(wallpapers));
+                updateStats();
+                renderWallpapers();
+            }
+            
+            showNotification(`Downloading ${title} (${quality})...`);
+            
+            if (url.startsWith('data:')) {
+                downloadBase64Image(url, title, quality);
+            } else {
+                downloadUrlImage(url, title, quality);
+            }
+        }
+
+        function downloadCustomSize(id, url, title) {
+            const customWidth = document.getElementById(`custom-${id}`).value;
+            if (!customWidth || customWidth < 100) {
+                alert('Please enter a valid width (minimum 100px)');
+                return;
+            }
+            
+            const menu = document.getElementById(`menu-${id}`);
+            if (menu) menu.classList.remove('active');
+            
+            showNotification(`Downloading ${title} (${customWidth}px)...`);
+            
+            const index = wallpapers.findIndex(w => w.id === id);
+            if (index >= 0) {
+                wallpapers[index].downloads = (wallpapers[index].downloads || 0) + 1;
+                localStorage.setItem('wallpapers_data', JSON.stringify(wallpapers));
+                updateStats();
+                renderWallpapers();
+            }
+            
+            if (url.includes('unsplash.com')) {
+                const downloadUrl = url.split('?')[0] + `?w=${customWidth}&q=90`;
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.download = `${title.replace(/[^a-z0-9]/gi, '_')}_${customWidth}px.jpg`;
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                window.open(url, '_blank');
+            }
+        }
+
+        function downloadBase64Image(base64, title, quality) {
+            const link = document.createElement('a');
+            link.href = base64;
+            link.download = `${title.replace(/[^a-z0-9]/gi, '_')}_${quality}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function downloadUrlImage(url, title, quality) {
+            try {
+                let downloadUrl = url;
+                if (url.includes('unsplash.com')) {
+                    const qualityParams = {
+                        original: 'w=3840&q=100',
+                        high: 'w=1920&q=85',
+                        medium: 'w=1280&q=75'
+                    };
+                    downloadUrl = url.split('?')[0] + '?' + qualityParams[quality];
+                }
+                
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.download = `${title.replace(/[^a-z0-9]/gi, '_')}_${quality}.jpg`;
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                console.error('Download error:', error);
+                window.open(url, '_blank');
+            }
+        }
+
+        function deleteMyWallpaper(id) {
+            if (!confirm('Are you sure you want to delete this wallpaper?')) {
+                return;
+            }
+            
+            wallpapers = wallpapers.filter(w => w.id !== id);
+            localStorage.setItem('wallpapers_data', JSON.stringify(wallpapers));
+            
+            renderWallpapers();
+            updateStats();
+            showNotification('Wallpaper deleted successfully');
+        }
+
+        function toggleSelection(id) {
+            if (selectedWallpapers.has(id)) {
+                selectedWallpapers.delete(id);
+            } else {
+                selectedWallpapers.add(id);
+            }
+            updateBulkActions();
+        }
+
+        function updateBulkActions() {
+            const bulkBar = document.getElementById('bulkActions');
+            const count = selectedWallpapers.size;
+            
+            if (count > 0) {
+                bulkBar.classList.add('active');
+                document.getElementById('selectedCount').textContent = `${count} selected`;
+                
+                document.querySelectorAll('.checkbox-container').forEach(cb => {
+                    cb.classList.add('visible');
+                });
+            } else {
+                bulkBar.classList.remove('active');
+                
+                document.querySelectorAll('.checkbox-container').forEach(cb => {
+                    cb.classList.remove('visible');
+                });
+            }
+        }
+
+        async function downloadSelected() {
+            if (selectedWallpapers.size === 0) return;
+            
+            showNotification(`Downloading ${selectedWallpapers.size} wallpapers...`);
+            
+            let count = 0;
+            for (const id of selectedWallpapers) {
+                const wallpaper = wallpapers.find(w => w.id === id);
+                if (wallpaper) {
+                    await new Promise(resolve => setTimeout(resolve, count * 500));
+                    downloadWallpaper(id, wallpaper.imageUrl, wallpaper.title, 'high');
+                    count++;
+                }
+            }
+            
+            clearSelection();
+            showNotification(`${count} wallpapers downloaded!`);
+        }
+
+        function clearSelection() {
+            selectedWallpapers.clear();
+            document.querySelectorAll('.checkbox-container input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+            updateBulkActions();
+        }
+
+        function showNotification(text, isError = false) {
+            const notification = document.getElementById('downloadNotification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = text;
+            notification.classList.toggle('error', isError);
+            notification.classList.add('active');
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('totalWallpapers').textContent = wallpapers.length;
+            const totalDownloads = wallpapers.reduce((sum, w) => sum + (w.downloads || 0), 0);
+            document.getElementById('totalDownloads').textContent = totalDownloads;
+            
+            const myUploads = wallpapers.filter(w => w.userId === currentUser?.id).length;
+            document.getElementById('myUploads').textContent = myUploads;
+        }
+
+        function openUploadModal() {
+            if (!currentUser) {
+                alert('Please login to upload wallpapers!');
+                return;
+            }
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            document.getElementById('uploadForm').reset();
+            document.getElementById('previewImage').style.display = 'none';
+            document.getElementById('uploadProgress').style.display = 'none';
+            document.getElementById('progressFill').style.width = '0%';
+            selectedFile = null;
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').textContent = 'Upload to Cloud';
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File too large! Max 5MB');
+                    return;
+                }
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('previewImage').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function handleUpload(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Uploading...';
+            
+            const progressBar = document.getElementById('uploadProgress');
+            const progressFill = document.getElementById('progressFill');
+            progressBar.style.display = 'block';
+            
+            try {
+                const title = document.getElementById('titleInput').value;
+                const category = document.getElementById('categoryInput').value;
+                
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 15;
+                    progressFill.style.width = `${Math.min(progress, 90)}%`;
+                    if (progress >= 90) clearInterval(progressInterval);
+                }, 100);
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const wallpaper = {
+                        id: `user-${currentUser.id}-${Date.now()}`,
+                        title,
+                        category,
+                        artist: currentUser.name,
+                        userId: currentUser.id,
+                        imageUrl: e.target.result,
+                        downloads: 0,
+                        createdAt: Date.now()
+                    };
+                    
+                    wallpapers.unshift(wallpaper);
+                    localStorage.setItem('wallpapers_data', JSON.stringify(wallpapers));
+                    
+                    progressFill.style.width = '100%';
+                    submitBtn.textContent = 'Uploaded! ✓';
+                    
+                    setTimeout(() => {
+                        closeUploadModal();
+                        clearInterval(progressInterval);
+                        renderWallpapers();
+                        updateStats();
+                        showNotification('Wallpaper uploaded successfully!');
+                    }, 1000);
+                };
+                reader.readAsDataURL(selectedFile);
+                
+            } catch (error) {
+                alert('Upload error. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Upload to Cloud';
+            }
+        }
+
+        // Admin Functions
+        function openAdminPanel() {
+            if (!isAdmin) {
+                alert('Access denied. Admin only.');
+                return;
+            }
+            document.getElementById('adminPanel').classList.add('active');
+            loadAdminData();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+
+        function loadAdminData() {
+            const users = JSON.parse(localStorage.getItem('wallpaper_users') || '{}');
+            const userCount = Object.keys(users).length;
+            
+            document.getElementById('adminTotalUsers').textContent = userCount;
+            document.getElementById('adminTotalWallpapers').textContent = wallpapers.length;
+            
+            const totalDownloads = wallpapers.reduce((sum, w) => sum + (w.downloads || 0), 0);
+            document.getElementById('adminTotalDownloads').textContent = totalDownloads;
+            
+            const dataSize = JSON.stringify(wallpapers).length;
+            const storageMB = (dataSize / (1024 * 1024)).toFixed(2);
+            document.getElementById('adminStorageUsed').textContent = storageMB;
+            
+            loadUsersTable(users);
+            loadWallpapersTable();
+        }
+
+        function loadUsersTable(users) {
+            const tbody = document.getElementById('adminUsersTable');
+            tbody.innerHTML = '';
+            
+            Object.keys(users).forEach(userKey => {
+                const user = users[userKey];
+                const email = atob(userKey);
+                const isUserAdmin = email === ADMIN_CREDENTIALS.email;
+                const uploads = wallpapers.filter(w => w.userId === userKey).length;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="admin-user-row">
+                            <div class="admin-user-avatar">${user.name.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <div style="font-weight: 500;">${user.name}</div>
+                                <div style="font-size: 0.75rem; color: var(--sage);">${email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="admin-badge ${isUserAdmin ? 'admin' : 'user'}">
+                            ${isUserAdmin ? 'Admin' : 'User'}
+                        </span>
+                    </td>
+                    <td>${uploads}</td>
+                    <td>
+                        <div class="admin-actions">
+                            ${!isUserAdmin ? `<button class="admin-icon-btn delete" onclick="deleteUser('${userKey}')" title="Delete User">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadWallpapersTable() {
+            const tbody = document.getElementById('adminWallpapersTable');
+            tbody.innerHTML = '';
+            
+            wallpapers.slice(0, 10).forEach(wallpaper => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <img src="${wallpaper.imageUrl}" class="admin-wallpaper-preview" alt="${wallpaper.title}">
+                    </td>
+                    <td>
+                        <div style="font-weight: 500;">${wallpaper.title}</div>
+                        <div style="font-size: 0.75rem; color: var(--sage);">by ${wallpaper.artist}</div>
+                    </td>
+                    <td>${wallpaper.downloads || 0}</td>
+                    <td>
+                        <div class="admin-actions">
+                            <button class="admin-icon-btn" onclick="viewWallpaper('${wallpaper.id}')" title="View">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                            <button class="admin-icon-btn delete" onclick="deleteWallpaper('${wallpaper.id}')" title="Delete">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function toggleSetting(element, setting) {
+            element.classList.toggle('active');
+            adminSettings[setting] = element.classList.contains('active');
+            localStorage.setItem('admin_settings', JSON.stringify(adminSettings));
+        }
+
+        function deleteUser(userKey) {
+            if (!confirm('Are you sure you want to delete this user? This will also delete all their uploads.')) {
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('wallpaper_users') || '{}');
+            delete users[userKey];
+            localStorage.setItem('wallpaper_users', JSON.stringify(users));
+            
+            wallpapers = wallpapers.filter(w => w.userId !== userKey);
+            localStorage.setItem('wallpapers_data', JSON.stringify(wallpapers));
+            
+            loadAdminData();
+            renderWallpapers();
+            showNotification('User deleted successfully');
+        }
+
+        function deleteWallpaper(id) {
+            if (!confirm('Are you sure you want to delete this wallpaper?')) {
+                return;
+            }
+            
+            wallpapers = wallpapers.filter(w => w.id !== id);
+            localStorage.setItem('wallpapers_data', JSON.stringify(wallpapers));
+            
+            loadAdminData();
+            renderWallpapers();
+            showNotification('Wallpaper deleted successfully');
+        }
+
+        function viewWallpaper(id) {
+            const wallpaper = wallpapers.find(w => w.id === id);
+            if (wallpaper) {
+                window.open(wallpaper.imageUrl, '_blank');
+            }
+        }
+
+        function exportData() {
+            const data = {
+                users: localStorage.getItem('wallpaper_users'),
+                wallpapers: localStorage.getItem('wallpapers_data'),
+                settings: localStorage.getItem('admin_settings'),
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `curated-walls-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Data exported successfully');
+        }
+
+        function clearAllData() {
+            if (!confirm('⚠️ WARNING: This will delete ALL data including users and wallpapers. This cannot be undone!')) {
+                return;
+            }
+            
+            const confirmation = prompt('Type YES to confirm deletion:');
+            if (confirmation === 'YES') {
+                localStorage.removeItem('wallpaper_users');
+                localStorage.removeItem('wallpapers_data');
+                localStorage.removeItem('cached_wallpapers');
+                
+                showNotification('All data cleared. Reloading...', true);
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            }
+        }
+
+        // Close menus when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.download-menu') && !e.target.closest('.action-btn')) {
+                document.querySelectorAll('.download-menu').forEach(menu => {
+                    menu.classList.remove('active');
+                });
+            }
+            
+            if (!e.target.closest('.user-menu')) {
+                closeUserMenu();
+            }
+        });
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.category;
+                    renderWallpapers();
+                });
+            });
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                document.querySelectorAll('.wallpaper-card').forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    card.style.display = text.includes(query) ? 'block' : 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
